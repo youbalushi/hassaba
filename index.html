@@ -109,7 +109,7 @@ header{background:var(--head);padding:10px 0 0;overflow:hidden;transition:backgr
 </div></header>
 <dialog id="menu" aria-label="الأقسام"><div class="mh">الأقسام<button type="button" class="ib" id="shut" aria-label="إغلاق القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
 <nav aria-label="الحاسبات"><a href="#gold">حاسبة الذهب<small>شراء وبيع وزكاة</small></a><a href="#discount">حاسبة الخصومات<small>نسبة الخصم والعروض</small></a><a href="#tax">حاسبة الضريبة<small>إضافة الضريبة أو استخراجها</small></a></nav>
-<footer>تطوير يوسف البلوشي<span>الإصدار <bdi>1.3</bdi></span></footer></dialog>
+<footer>تطوير يوسف البلوشي<span>الإصدار <bdi>1.4</bdi></span></footer></dialog>
 
 <style>
 main{padding-block:2px 20px}
@@ -208,7 +208,7 @@ main{padding-block:2px 20px}
 <script>
 {
 // المفتاح والمعرّفات ثابتة كي تبقى الأرقام المحفوظة من النسخة السابقة
-const $=i=>document.getElementById(i), KEY='gold-calc-v1', KS=[24,22,21,18];
+const $=i=>document.getElementById(i), KEY='gold-calc-v1', KS=[18,21,22,24];
 const COL={24:'#fdeeb5',22:'#fae7be',21:'#f7e1c6',18:'#f4dccd'};
 const NAME={gold:'الذهب',discount:'الخصومات',tax:'الضريبة'};
 $('ks').innerHTML=KS.map(k=>`<div><input class="vh" type="radio" name="k" id="k-${k}" value="${k}"${k===21?' checked':''}><label for="k-${k}" style="background:${COL[k]}"><b>${k}</b><span><bdi id="p-${k}"></bdi></span></label></div>`).join('');
@@ -302,7 +302,7 @@ const okDay=d=>d&&[d.k24,d.k22,d.k18,d.r21].every(Number.isFinite)&&d.k18>10&&d.
 const shop=()=>({24:day.k24,22:day.k22,21:Math.round(day.k24*day.r21*20)/20,18:day.k18});
 function prices(v){
   if(pick('pm')==='auto')return shop();
-  const b=KS.find(k=>v['h-'+k]);return Object.fromEntries(KS.map(k=>[k,v['h-'+k]||(b?v['h-'+b]*k/b:0)]));
+  const b=KS.findLast(k=>v['h-'+k]);return Object.fromEntries(KS.map(k=>[k,v['h-'+k]||(b?v['h-'+b]*k/b:0)]));
 }
 function showQuote(){
   const man=pick('pm')==='man',[y,m,d]=day.date.split('-').map(Number),at=new Date(y,m-1,d),old=Math.floor((Date.now()-at)/864e5);
