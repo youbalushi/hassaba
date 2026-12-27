@@ -10,12 +10,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="حسّابة">
-<meta name="theme-color" content="#7a1230">
+<meta name="theme-color" content="#f7eed6">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
 <style>
-:root{color-scheme:light dark;--v:#7a1230;--head:light-dark(var(--v),color-mix(in srgb,var(--v) 62%,#000));--bg:light-dark(#fff,color-mix(in srgb,var(--v) 26%,#080406));--ink:light-dark(color-mix(in srgb,var(--v) 35%,#000),#f7edf1);--soft:light-dark(color-mix(in srgb,var(--v) 45%,#555),color-mix(in srgb,var(--v) 18%,#d5ccd2));--field:light-dark(color-mix(in srgb,var(--v) 7%,#fff),color-mix(in srgb,var(--v) 42%,#0c0709));--line:light-dark(color-mix(in srgb,var(--v) 45%,#ccc),color-mix(in srgb,var(--v) 40%,#a99aa2));--stone:light-dark(#00706f,#5fd6d0);--on:light-dark(#fff,#06302f)}
-:root[data-s=discount]{--v:#1a3c9c}:root[data-s=tax]{--v:#4a2a7d}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--v:#8a6a1f;--head:#f7eed6;--bg:#fff;--ink:color-mix(in srgb,var(--v) 22%,#1c2429);--soft:color-mix(in srgb,var(--v) 35%,#4d565c);--field:color-mix(in srgb,var(--v) 5%,#fff);--line:color-mix(in srgb,var(--v) 30%,#c3c8cb);--stone:#2b7a72;--sel:#d9ede8;--on:#12403b}
+:root[data-s=discount]{--v:#35609c;--head:#e1ebf7}:root[data-s=tax]{--v:#67539a;--head:#eae5f5}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,Tahoma,sans-serif;overflow-x:clip}
@@ -28,7 +27,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0}
 input[type=text],select,button{font:inherit;color:inherit;min-height:48px;border-radius:6px}
 input[type=text],select{width:100%;background:var(--field);border:1px solid var(--line);padding:8px 12px}
 input[type=text]{font-size:19px;font-weight:500}
-input[aria-invalid=true]{border:2px solid light-dark(#c00020,#ff8c9c)}
+input[aria-invalid=true]{border:2px solid #c00020}
 select option{background:var(--bg);color:var(--ink)}
 :focus-visible{outline:3px solid var(--stone);outline-offset:2px}
 .hint{font-size:14px;line-height:1.45;color:var(--soft);margin:4px 0 0}
@@ -41,33 +40,35 @@ select option{background:var(--bg);color:var(--ink)}
 </head>
 <body>
 <style>
-header{background:var(--head);color:#fff;padding:10px 0 0;overflow:hidden;transition:background .25s}
+header{background:var(--head);padding:10px 0 0;overflow:hidden;transition:background .25s}
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .brand img{width:44px;height:44px;flex:none}
 .brand h1{font-size:26px;line-height:1.15}
 .brand h2{font-size:16px;font-weight:500;line-height:1.3;margin:0}
 .ib{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;background:none;border:0;cursor:pointer}
 .ib svg{width:28px;height:28px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
-#open{margin-inline-start:-10px}#open:focus-visible{outline-color:#fff}
+#open{margin-inline-start:-10px}
 #menu{inset-block:0;inset-inline:0 auto;margin:0;width:min(300px,84vw);height:100%;max-height:none;border:0;padding:0;background:var(--bg);color:var(--ink)}
 #menu[open]{animation:slide .2s ease-out}
 @keyframes slide{from{transform:translateX(100%)}}
-#menu::backdrop{background:#0009}
+#menu::backdrop{background:#26323a66}
+#menu[open]{display:flex;flex-direction:column}
+#menu footer{margin-top:auto;padding:16px 16px max(16px,env(safe-area-inset-bottom));font-size:15px;line-height:1.5}
+#menu footer span{display:block;font-size:14px;color:var(--soft)}
 :root:has(#menu[open]){overflow:hidden}
-.mh{display:flex;align-items:center;justify-content:space-between;background:var(--head);color:#fff;padding:12px 16px;padding-inline-end:8px;font-size:22px;font-weight:700}
-.mh .ib:focus-visible{outline-color:#fff}
+.mh{display:flex;align-items:center;justify-content:space-between;background:var(--head);padding:12px 16px;padding-inline-end:8px;font-size:22px;font-weight:700}
 #menu nav a{display:block;color:inherit;text-decoration:none;padding:12px 16px;border-bottom:1px solid var(--line);font-size:18px;line-height:1.4}
 #menu nav a:focus-visible{outline-offset:-4px}
 #menu nav small{display:block;font-size:14px;color:var(--soft)}
-#menu nav a[aria-current]{background:var(--stone);color:var(--on);font-weight:700}
+#menu nav a[aria-current]{background:var(--sel);color:var(--on);font-weight:700}
 #menu nav a[aria-current] small{color:inherit;font-weight:400}
 .pic{display:block;width:100%;max-width:460px;margin:4px auto 0;height:auto}
 .pic text{font-family:Tajawal,Tahoma,sans-serif;font-weight:700;text-anchor:middle;direction:ltr}
 .pic .l{text-anchor:start;direction:rtl;font-weight:500}.pic .n{text-anchor:start}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
-.tabs label{display:grid;place-items:center;text-align:center;min-height:46px;line-height:1.3;border-radius:8px 8px 0 0;cursor:pointer;color:#fff;background:#0003}
+.tabs label{display:grid;place-items:center;text-align:center;min-height:46px;line-height:1.3;border-radius:8px 8px 0 0;cursor:pointer;background:#ffffff80}
 .tabs input:checked+label{background:var(--bg);color:var(--ink);font-weight:700}
-.tabs input:focus-visible+label{outline:3px solid #fff;outline-offset:-4px}
+.tabs input:focus-visible+label{outline:3px solid var(--stone);outline-offset:-4px}
 #t-discount label{font-size:14px}
 </style>
 <header><div class="in">
@@ -82,9 +83,9 @@ header{background:var(--head);color:#fff;padding:10px 0 0;overflow:hidden;transi
 
 <div id="t-discount" hidden>
 <svg class="pic" viewBox="0 0 460 200" role="img" aria-labelledby="tagT"><title id="tagT"></title>
-<path d="M392 100C425 60 440 40 462 18" fill="none" stroke="#fff" stroke-width="4"/>
-<path d="M44 30H350L416 92Q424 100 416 108L350 170H44Q32 170 32 158V42Q32 30 44 30Z" fill="#ffd21f"/>
-<path d="M32 158Q32 170 44 170H350L416 108Q420 104 420 100L346 160H44Q32 160 32 148Z" fill="#d99f00"/>
+<path d="M392 100C425 60 440 40 462 18" fill="none" stroke="#8ea6c4" stroke-width="4"/>
+<path d="M44 30H350L416 92Q424 100 416 108L350 170H44Q32 170 32 158V42Q32 30 44 30Z" fill="#fdebae"/>
+<path d="M32 158Q32 170 44 170H350L416 108Q420 104 420 100L346 160H44Q32 160 32 148Z" fill="#ecd38a"/>
 <circle cx="388" cy="100" r="11" fill="var(--head)"/>
 <g fill="#14245c"><text x="196" y="64" font-size="22" id="gOld"></text><path id="gCut" stroke="#c4122f" stroke-width="4"/><text x="196" y="112" font-size="42" id="gNew"></text><text x="196" y="146" font-size="22" id="gPct" fill="#a80d27"></text></g>
 </svg>
@@ -97,7 +98,7 @@ header{background:var(--head);color:#fff;padding:10px 0 0;overflow:hidden;transi
 
 <div id="t-tax" hidden>
 <svg class="pic" viewBox="0 0 460 200" role="img" aria-labelledby="recT"><title id="recT"></title>
-<path d="M70 14H390V200H70Z" fill="#fff"/><path d="M50 8H410V20H50Z" fill="#0006"/>
+<path d="M70 14H390V200H70Z" fill="#fff"/><path d="M50 8H410V20H50Z" fill="#c9bfe2"/>
 <path d="M90 122H370" stroke="#4a2a7d" stroke-width="2" stroke-dasharray="6 5"/>
 <g fill="#2a1450" font-size="21"><text class="l" x="370" y="58">قبل الضريبة</text><text class="n" x="90" y="58" id="rNet"></text><text class="l" x="370" y="98" id="rTl" fill="#b3155c"></text><text class="n" x="90" y="98" id="rTax" fill="#b3155c"></text><text class="l" x="370" y="166" font-size="24">الإجمالي</text><text class="n" x="90" y="167" font-size="32" id="rTot"></text></g>
 </svg>
@@ -107,7 +108,8 @@ header{background:var(--head);color:#fff;padding:10px 0 0;overflow:hidden;transi
 </fieldset></div>
 </div></header>
 <dialog id="menu" aria-label="الأقسام"><div class="mh">الأقسام<button type="button" class="ib" id="shut" aria-label="إغلاق القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
-<nav aria-label="الحاسبات"><a href="#gold">حاسبة الذهب<small>شراء وبيع وزكاة</small></a><a href="#discount">حاسبة الخصومات<small>نسبة الخصم والعروض</small></a><a href="#tax">حاسبة الضريبة<small>إضافة الضريبة أو استخراجها</small></a></nav></dialog>
+<nav aria-label="الحاسبات"><a href="#gold">حاسبة الذهب<small>شراء وبيع وزكاة</small></a><a href="#discount">حاسبة الخصومات<small>نسبة الخصم والعروض</small></a><a href="#tax">حاسبة الضريبة<small>إضافة الضريبة أو استخراجها</small></a></nav>
+<footer>تطوير يوسف البلوشي<span>الإصدار <bdi>1.3</bdi></span></footer></dialog>
 
 <style>
 main{padding-block:2px 20px}
@@ -124,7 +126,7 @@ main{padding-block:2px 20px}
 <style>
 .sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sw label{display:grid;place-items:center;text-align:center;min-height:48px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
-.sw input:checked+label{background:var(--stone);border-color:var(--stone);color:var(--on);font-weight:700}
+.sw input:checked+label{background:var(--sel);border-color:var(--stone);color:var(--on);font-weight:700}
 .sw input:focus-visible+label{outline:3px solid var(--stone);outline-offset:2px}
 </style>
 <div class="f row" role="group" aria-labelledby="pmL"><span id="pmL" style="font-weight:500">سعر الجرام</span><div class="sw">
@@ -193,7 +195,7 @@ main{padding-block:2px 20px}
 #rows>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
 #acts{display:flex;gap:10px;margin-top:12px}
 #acts button{flex:1;background:none;border:1px solid var(--line);cursor:pointer}
-#foot{position:sticky;bottom:0;background:var(--stone);color:var(--on);padding:10px 0 max(10px,env(safe-area-inset-bottom))}
+#foot{position:sticky;bottom:0;background:var(--sel);border-top:1px solid #a9d0c8;color:var(--on);padding:10px 0 max(10px,env(safe-area-inset-bottom))}
 #foot .in{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #tot{font:700 28px/1.3 Tajawal,Tahoma,sans-serif}
 </style>
@@ -207,7 +209,7 @@ main{padding-block:2px 20px}
 {
 // المفتاح والمعرّفات ثابتة كي تبقى الأرقام المحفوظة من النسخة السابقة
 const $=i=>document.getElementById(i), KEY='gold-calc-v1', KS=[24,22,21,18];
-const COL={24:'#ffd84a',22:'#f9cf5b',21:'#f3c86c',18:'#efc592'};
+const COL={24:'#fdeeb5',22:'#fae7be',21:'#f7e1c6',18:'#f4dccd'};
 const NAME={gold:'الذهب',discount:'الخصومات',tax:'الضريبة'};
 $('ks').innerHTML=KS.map(k=>`<div><input class="vh" type="radio" name="k" id="k-${k}" value="${k}"${k===21?' checked':''}><label for="k-${k}" style="background:${COL[k]}"><b>${k}</b><span><bdi id="p-${k}"></bdi></span></label></div>`).join('');
 $('zw').innerHTML=KS.map(k=>`<div><label for="z-${k}">عيار ${k}</label><input type="text" inputmode="decimal" autocomplete="off" id="z-${k}"></div>`).join('');
