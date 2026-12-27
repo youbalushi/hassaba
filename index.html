@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حسّابة</title>
-<meta name="claude:search" content="حسّابة: ثلاث حاسبات عربية بالريال العماني في صفحة واحدة. حاسبة الذهب (شراء وبيع وزكاة) بتسعيرة محلات عُمان اليومية أو بأسعار تكتبها بنفسك، وحاسبة الخصومات والعروض، وحاسبة الضريبة إضافةً واستخراجًا. Arabic gold, discount and VAT calculator, with a gold bar, a price tag and a receipt that show the result live.">
+<meta name="claude:search" content="حسّابة: ثلاث حاسبات عربية بالريال العماني في صفحة واحدة. حاسبة الذهب (شراء وبيع وزكاة) بتسعيرة محلات عُمان اليومية أو بأسعار تكتبها بنفسك، وحاسبة الخصومات والعروض، وحاسبة الضريبة إضافةً واستخراجًا. Arabic gold, discount and VAT calculator, with a side menu for the three calculators and the day's Oman shop prices.">
 <link rel="icon" type="image/png" sizes="48x48" href="icon-48.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -31,45 +31,49 @@ input[type=text]{font-size:19px;font-weight:500}
 input[aria-invalid=true]{border:2px solid light-dark(#c00020,#ff8c9c)}
 select option{background:var(--bg);color:var(--ink)}
 :focus-visible{outline:3px solid var(--stone);outline-offset:2px}
-.hint{font-size:14px;color:var(--soft);margin:6px 0 0}
+.hint{font-size:14px;line-height:1.45;color:var(--soft);margin:4px 0 0}
 .two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px;align-items:end}
-.f{margin-top:18px}
+.f{margin-top:12px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}
 .vh{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{background:var(--head);color:#fff;padding:18px 0 0;overflow:hidden;transition:background .25s}
-.brand{display:flex;align-items:center;gap:12px}
-nav{display:flex;gap:22px;margin-top:6px}
-nav a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center;font-size:18px;border-bottom:4px solid transparent}
-nav a[aria-current]{border-color:#ffd84a;font-weight:700}
-nav a:focus-visible{outline-color:#fff}
+header{background:var(--head);color:#fff;padding:10px 0 0;overflow:hidden;transition:background .25s}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.brand img{width:44px;height:44px;flex:none}
+.brand h1{font-size:26px;line-height:1.15}
+.brand h2{font-size:16px;font-weight:500;line-height:1.3;margin:0}
+.ib{flex:none;width:48px;height:48px;padding:0;display:grid;place-items:center;background:none;border:0;cursor:pointer}
+.ib svg{width:28px;height:28px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
+#open{margin-inline-start:-10px}#open:focus-visible{outline-color:#fff}
+#menu{inset-block:0;inset-inline:0 auto;margin:0;width:min(300px,84vw);height:100%;max-height:none;border:0;padding:0;background:var(--bg);color:var(--ink)}
+#menu[open]{animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateX(100%)}}
+#menu::backdrop{background:#0009}
+:root:has(#menu[open]){overflow:hidden}
+.mh{display:flex;align-items:center;justify-content:space-between;background:var(--head);color:#fff;padding:12px 16px;padding-inline-end:8px;font-size:22px;font-weight:700}
+.mh .ib:focus-visible{outline-color:#fff}
+#menu nav a{display:block;color:inherit;text-decoration:none;padding:12px 16px;border-bottom:1px solid var(--line);font-size:18px;line-height:1.4}
+#menu nav a:focus-visible{outline-offset:-4px}
+#menu nav small{display:block;font-size:14px;color:var(--soft)}
+#menu nav a[aria-current]{background:var(--stone);color:var(--on);font-weight:700}
+#menu nav a[aria-current] small{color:inherit;font-weight:400}
 .pic{display:block;width:100%;max-width:460px;margin:4px auto 0;height:auto}
 .pic text{font-family:Tajawal,Tahoma,sans-serif;font-weight:700;text-anchor:middle;direction:ltr}
 .pic .l{text-anchor:start;direction:rtl;font-weight:500}.pic .n{text-anchor:start}
-#ingot{transition:transform .35s ease-out;transform-origin:230px 176px}
 .tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
-.tabs label{display:grid;place-items:center;text-align:center;min-height:50px;line-height:1.3;border-radius:8px 8px 0 0;cursor:pointer;color:#fff;background:#0003}
+.tabs label{display:grid;place-items:center;text-align:center;min-height:46px;line-height:1.3;border-radius:8px 8px 0 0;cursor:pointer;color:#fff;background:#0003}
 .tabs input:checked+label{background:var(--bg);color:var(--ink);font-weight:700}
 .tabs input:focus-visible+label{outline:3px solid #fff;outline-offset:-4px}
 #t-discount label{font-size:14px}
 </style>
 <header><div class="in">
-<div class="brand"><img src="icon-192.png" alt="" width="56" height="56"><h1>حسّابة</h1></div>
-<nav aria-label="الحاسبات"><a href="#gold">الذهب</a><a href="#discount">الخصومات</a><a href="#tax">الضريبة</a></nav>
+<div class="brand"><button type="button" class="ib" id="open" aria-label="القائمة" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6H21M3 12H21M3 18H21"/></svg></button><img src="icon-192.png" alt="" width="44" height="44"><div><h1>حسّابة</h1><h2 id="secN">حاسبة الذهب</h2></div></div>
 
 <div id="t-gold">
-<svg class="pic" viewBox="0 0 460 200" role="img" aria-labelledby="barT"><title id="barT"></title>
-<ellipse cx="230" cy="178" rx="215" ry="14" fill="#0004"/>
-<g id="ingot">
-<path id="top" d="M88 48H372L398 82H62Z"/>
-<path id="front" d="M62 82H398L430 176H30Z"/>
-<path d="M88 48H372L376 53H84Z" fill="#fff9"/>
-<path d="M62 82H398L400 87H60Z" fill="#fff6"/>
-<g fill="#4a2a00"><text x="230" y="73" font-size="21" id="tTop"></text><text x="230" y="133" font-size="38" id="tVal"></text><text x="230" y="162" font-size="18" id="tSub"></text></g>
-</g></svg>
 <fieldset class="tabs"><legend class="vh">حاسبة الذهب</legend>
 <input class="vh" type="radio" name="m" id="m-buy" value="buy" checked><label for="m-buy">شراء</label>
 <input class="vh" type="radio" name="m" id="m-sell" value="sell"><label for="m-sell">بيع</label>
@@ -102,9 +106,11 @@ nav a:focus-visible{outline-color:#fff}
 <input class="vh" type="radio" name="tm" id="tm-ext" value="ext"><label for="tm-ext">استخراج الضريبة</label>
 </fieldset></div>
 </div></header>
+<dialog id="menu" aria-label="الأقسام"><div class="mh">الأقسام<button type="button" class="ib" id="shut" aria-label="إغلاق القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
+<nav aria-label="الحاسبات"><a href="#gold">حاسبة الذهب<small>شراء وبيع وزكاة</small></a><a href="#discount">حاسبة الخصومات<small>نسبة الخصم والعروض</small></a><a href="#tax">حاسبة الضريبة<small>إضافة الضريبة أو استخراجها</small></a></nav></dialog>
 
 <style>
-main{padding-block:4px 28px}
+main{padding-block:2px 20px}
 #ks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
 #ks label{display:block;text-align:center;border-radius:6px;padding:8px 2px;cursor:pointer;color:#3d2300;line-height:1.35;border:3px solid transparent}
 #ks b{display:block;font:700 24px/1.2 Tajawal,Tahoma,sans-serif}#ks span{font-size:14px}
@@ -116,14 +122,14 @@ main{padding-block:4px 28px}
 <main class="in">
 <div id="s-gold">
 <style>
-.sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sw label{display:grid;place-items:center;text-align:center;min-height:48px;border:1px solid var(--line);border-radius:6px;cursor:pointer}
 .sw input:checked+label{background:var(--stone);border-color:var(--stone);color:var(--on);font-weight:700}
 .sw input:focus-visible+label{outline:3px solid var(--stone);outline-offset:2px}
 </style>
-<fieldset class="f"><legend>سعر الجرام</legend><div class="sw">
+<div class="f row" role="group" aria-labelledby="pmL"><span id="pmL" style="font-weight:500">سعر الجرام</span><div class="sw">
 <div><input class="vh" type="radio" name="pm" id="pm-auto" value="auto" checked><label for="pm-auto">تلقائي</label></div>
-<div><input class="vh" type="radio" name="pm" id="pm-man" value="man"><label for="pm-man">إدخال يدوي</label></div></div></fieldset>
+<div><input class="vh" type="radio" name="pm" id="pm-man" value="man"><label for="pm-man">إدخال يدوي</label></div></div></div>
 <p class="hint" id="qs"></p>
 <div id="man" hidden><div class="half f" id="hs"></div>
 <div class="q"><button type="button" id="fill">املأ بتسعيرة اليوم</button></div>
@@ -132,7 +138,7 @@ main{padding-block:4px 28px}
 
 <section id="piece">
 <fieldset class="f"><legend>عيار القطعة وسعر جرامها</legend><div id="ks"></div></fieldset>
-<div class="f"><label for="w">الوزن (جرام)</label><input type="text" inputmode="decimal" autocomplete="off" id="w"></div>
+<div class="f row"><label for="w">الوزن (جرام)</label><input type="text" inputmode="decimal" autocomplete="off" id="w"></div>
 </section>
 
 <section id="buy">
@@ -140,7 +146,7 @@ main{padding-block:4px 28px}
 <div><label for="mt">طريقة حسابها</label><select id="mt"><option value="g">ر.ع لكل جرام</option><option value="t">ر.ع للقطعة</option><option value="p">% من الذهب</option></select></div></div>
 <div class="f two"><div><label for="vb">الضريبة على</label><select id="vb"><option value="all">الذهب والمصنعية</option><option value="mk">المصنعية فقط</option><option value="no">بدون ضريبة</option></select></div>
 <div><label for="vr">نسبتها (%)</label><input type="text" inputmode="decimal" autocomplete="off" id="vr"></div></div>
-<p class="hint">الذهب الاستثماري، كالسبائك، ضريبته صفر في عُمان. اختر له «بدون ضريبة»، وتأكد من فاتورة المحل.</p>
+<p class="hint">الذهب الاستثماري كالسبائك ضريبته صفر: اختر «بدون ضريبة» وتأكد من الفاتورة.</p>
 </section>
 
 <section id="sell" hidden>
@@ -183,9 +189,9 @@ main{padding-block:4px 28px}
 </div>
 
 <style>
-#out{margin-top:28px}
-#rows>div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
-#acts{display:flex;gap:10px;margin-top:16px}
+#out{margin-top:14px}#out h2{margin-bottom:0}
+#rows>div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+#acts{display:flex;gap:10px;margin-top:12px}
 #acts button{flex:1;background:none;border:1px solid var(--line);cursor:pointer}
 #foot{position:sticky;bottom:0;background:var(--stone);color:var(--on);padding:10px 0 max(10px,env(safe-area-inset-bottom))}
 #foot .in{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -201,10 +207,9 @@ main{padding-block:4px 28px}
 {
 // المفتاح والمعرّفات ثابتة كي تبقى الأرقام المحفوظة من النسخة السابقة
 const $=i=>document.getElementById(i), KEY='gold-calc-v1', KS=[24,22,21,18];
-const COL={24:['#ffd84a','#f2b705'],22:['#f9cf5b','#e3a41c'],21:['#f3c86c','#d99c36'],18:['#efc592','#d49a5e']};
-const STAMP={24:'999',22:'916',21:'875',18:'750'};
+const COL={24:'#ffd84a',22:'#f9cf5b',21:'#f3c86c',18:'#efc592'};
 const NAME={gold:'الذهب',discount:'الخصومات',tax:'الضريبة'};
-$('ks').innerHTML=KS.map(k=>`<div><input class="vh" type="radio" name="k" id="k-${k}" value="${k}"${k===21?' checked':''}><label for="k-${k}" style="background:${COL[k][0]}"><b>${k}</b><span><bdi id="p-${k}"></bdi></span></label></div>`).join('');
+$('ks').innerHTML=KS.map(k=>`<div><input class="vh" type="radio" name="k" id="k-${k}" value="${k}"${k===21?' checked':''}><label for="k-${k}" style="background:${COL[k]}"><b>${k}</b><span><bdi id="p-${k}"></bdi></span></label></div>`).join('');
 $('zw').innerHTML=KS.map(k=>`<div><label for="z-${k}">عيار ${k}</label><input type="text" inputmode="decimal" autocomplete="off" id="z-${k}"></div>`).join('');
 $('hs').innerHTML=KS.map(k=>`<div><label for="h-${k}">عيار ${k} (ر.ع)</label><input type="text" inputmode="decimal" autocomplete="off" id="h-${k}"></div>`).join('');
 const TXT={gold:[...KS.map(k=>'h-'+k),'w','mk','vr','dd','paid',...KS.map(k=>'z-'+k)],discount:['dp','dq','d1','d2','pb','pa','oa','op','fp','fb','ff'],tax:['ta','tr']};
@@ -225,13 +230,12 @@ function load(s){
   for(const i of SEL)if(s?.v?.[i]){$(i).value=s.v[i];if($(i).selectedIndex<0)$(i).selectedIndex=0}
   for(const n of RAD){const e=s?.[n]&&$(n+'-'+s[n]);if(e)e.checked=true}
   touched=s?.touched===true?{gold:true}:{...(s?.touched||{})};
-  if(NAME[s?.s])sec=s.s;
   // من النسخة السابقة: سعر واحد مكتوب يدويًا
   if(s?.auto===false&&!s.pm&&+s.v?.price>0){$('pm-man').checked=true;$('h-'+(s.v.pk||24)).value=s.v.price}
 }
 function gold(v){
   const m=pick('m'),k=+pick('k'),P=prices(v),p24=P[24],g=P[k],val=g*v.w,R=[];
-  let total,label,barK=k,barW=v.w,barV=val;
+  let total,label;
   if(m==='buy'){
     const mk=$('mt').value==='g'?v.mk*v.w:$('mt').value==='t'?v.mk:val*v.mk/100;
     const b=$('vb').value,vat=(b==='all'?val+mk:b==='mk'?mk:0)*v.vr/100;
@@ -245,17 +249,13 @@ function gold(v){
     if(v.paid){const x=total-v.paid;R.push(['ما دفعته',fmt(v.paid)],[x<0?'الخسارة':'الربح',`${fmt(Math.abs(x))} (${fmt(Math.abs(x)/v.paid*100,1)}%)`])}
   }else{
     const pure=KS.reduce((s,q)=>s+v['z-'+q]*q/24,0),due=pure>=85-1e-9;
-    barK=24;barW=pure;barV=pure*p24;total=due?barV*.025:0;
+    const worth=pure*p24;total=due?worth*.025:0;
     label=due?'الزكاة الواجبة':'لم يبلغ النصاب';
-    R.push(['الوزن الخالص (عيار 24)',wt(pure)+' جم'],['النصاب','85 جم'],['قيمة الذهب',fmt(barV)]);
+    R.push(['الوزن الخالص (عيار 24)',wt(pure)+' جم'],['النصاب','85 جم'],['قيمة الذهب',fmt(worth)]);
     R.push(due?['الزكاة وزنًا (خالص)',wt(pure*.025)+' جم']:['المتبقي لبلوغ النصاب',wt(85-pure)+' جم']);
   }
   for(const q of KS)$('p-'+q).textContent=fmt(P[q]);
   $('piece').hidden=m==='zakat';for(const s of['buy','sell','zakat'])$(s).hidden=s!==m;
-  $('top').setAttribute('fill',COL[barK][0]);$('front').setAttribute('fill',COL[barK][1]);
-  $('ingot').style.transform=`scale(${Math.min(1,.72+.1*Math.log10(1+barW))})`;
-  $('tTop').textContent=STAMP[barK];$('tVal').textContent=fmt(barV);$('tSub').textContent=wt(barW)+' g';
-  $('barT').textContent=`سبيكة عيار ${barK} وزنها ${wt(barW)} جرام وقيمتها ${fmt(barV)} ريال عماني`;
   const head=[`سعر جرام عيار ${m==='zakat'?24:k}: ${rl(m==='zakat'?p24:g)}`];if(m!=='zakat')head.push(`القطعة: ${wt(v.w)} جم عيار ${k}`);
   return{R,label,tot:rl(total),head};
 }
@@ -313,6 +313,7 @@ const RUN={gold,discount,tax};
 function calc(){
   document.documentElement.dataset.s=sec;showQuote();
   for(const s in NAME){$('t-'+s).hidden=$('s-'+s).hidden=s!==sec;const a=document.querySelector(`nav a[href="#${s}"]`);s===sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
+  $('secN').textContent='حاسبة '+NAME[sec];
   const v=Object.fromEntries(TXT[sec].map(i=>[i,num(i)])),{R,label,tot,head}=RUN[sec](v);
   $('rows').replaceChildren(...R.map(([a,b])=>{const d=document.createElement('div'),s=document.createElement('span'),n=document.createElement('bdi');s.textContent=a;n.textContent=b;d.append(s,n);return d}));
   $('totL').textContent=label;$('tot').textContent=tot;$('x-'+sec).hidden=!!touched[sec];
@@ -331,9 +332,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadDay()}
 for(const q of document.querySelectorAll('.q[data-to]'))q.addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;$(q.dataset.to).value=parseFloat(e.target.textContent);touched[sec]=true;calc();save()});
 $('clear').addEventListener('click',()=>{for(const i of TXT[sec])if(!KEEP.includes(i))$(i).value='';touched[sec]=true;calc();save();$('msg').textContent=sec==='gold'?'مُسحت الأرقام وبقيت أسعار الجرام ونسبة الضريبة.':'مُسحت الأرقام.'});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lines.join('\n'));$('msg').textContent='نُسخت التفاصيل.'}catch{$('msg').textContent='المتصفح منع النسخ. حدّد التفاصيل وانسخها يدويًا.'}});
-const fromHash=()=>{const h=location.hash.slice(1);if(NAME[h])sec=h};
-addEventListener('hashchange',()=>{fromHash();calc();save();scrollTo(0,0)});
-function boot(d){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}load(d?.v?d:s);fromHash();calc()}
+const menu=$('menu');
+$('open').addEventListener('click',()=>menu.showModal());
+$('shut').addEventListener('click',()=>menu.close());
+// الضغط خارج القائمة أو على قسم يغلقها
+menu.addEventListener('click',e=>{if(e.target===menu||e.target.closest('a'))menu.close()});
+const fromHash=()=>{const h=location.hash.slice(1);if(NAME[h])sec=h;return h};
+addEventListener('hashchange',()=>{if(!fromHash())sec='gold';calc();save();scrollTo(0,0)});
+function boot(d){let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch{}load(d?.v?d:s);sec=NAME[d?.s]?d.s:'gold';fromHash();calc()}
 boot();loadDay();
 window.claude?.hot?.ready?.(d=>{if(d?.v)boot(d)});
 }
