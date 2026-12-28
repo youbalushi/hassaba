@@ -1,0 +1,57 @@
+name: تحديث أسعار الذهب
+
+on:
+  schedule:
+    # 11:23 صباحًا و5:23 مساءً بتوقيت مسقط
+    - cron: "23 7 * * *"
+    - cron: "23 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: gold-prices
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: قراءة الأسعار وتحديث prices.json
+        run: |
+          curl -fsSL --retry 3 --retry-delay 20 --max-time 60 https://oman.arablocal.com/gold-rates -o "$RUNNER_TEMP/page.html"
+          python3 - "$RUNNER_TEMP/page.html" <<'PY'
+          import datetime as dt, json, re, sys
+          page = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+          m = re.search(r"Gold price in Oman today, (\d{1,2} [A-Z][a-z]{2} \d{4}): 24K ([\d.]+), 22K ([\d.]+), 21K [\d.]+, 18K ([\d.]+) OMR", page)
+          if not m:
+              sys.exit("لم أجد الأسعار في الصفحة")
+          day = dt.datetime.strptime(m[1], "%d %b %Y").date()
+          new = {"k24": float(m[2]), "k22": float(m[3]), "k18": float(m[4])}
+          old = json.load(open("prices.json", encoding="utf-8"))
+          today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=4)).date()
+          if day > today:
+              sys.exit("تاريخ السعر في المستقبل")
+          if not new["k18"] < new["k22"] < new["k24"]:
+              sys.exit("ترتيب الأسعار غير منطقي")
+          if day.isoformat() < old["date"]:
+              print("لا يوجد سعر أحدث"); sys.exit(0)
+          for k, v in new.items():
+              if abs(v / old[k] - 1) > 0.08:
+                  sys.exit(f"فرق كبير في {k}: {old[k]} ثم {v}")
+          old.update(date=day.isoformat(), **new)
+          with open("prices.json", "w", encoding="utf-8") as f:
+              json.dump(old, f, indent=2, ensure_ascii=False); f.write("\n")
+          print(old)
+          PY
+      - name: حفظ التغيير
+        run: |
+          git diff --quiet -- prices.json && exit 0
+          D=$(python3 -c "import json; print(json.load(open('prices.json'))['date'])")
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "تسعيرة $D" -- prices.json
+          git push origin HEAD:main
