@@ -306,7 +306,8 @@ function tax(v){
 }
 const okDay=d=>d&&[d.k24,d.k22,d.k18,d.r21].every(Number.isFinite)&&d.k18>10&&d.k18<d.k22&&d.k22<d.k24&&d.k24<500&&d.r21>.8&&d.r21<.95&&!isNaN(Date.parse(d.date));
 // عيار 21 محسوب من سعر 24 بنسبة شاشة المحل، مقرّبًا إلى 50 بيسة
-const shop=()=>({24:day.k24,22:day.k22,21:Math.round(day.k24*day.r21*20)/20,18:day.k18});
+const k21=x=>Math.round(x*day.r21*20)/20;
+const shop=()=>({24:day.k24,22:day.k22,21:k21(day.k24),18:day.k18});
 function prices(v){
   if(pick('pm')==='auto')return shop();
   const b=KS.findLast(k=>v['h-'+k]);return Object.fromEntries(KS.map(k=>[k,v['h-'+k]||(b?v['h-'+b]*k/b:0)]));
@@ -314,15 +315,15 @@ function prices(v){
 const okPrev=p=>p&&Number.isFinite(p.k24)&&p.k24>10&&p.k24<500&&p.date<day.date&&!isNaN(Date.parse(p.date));
 const dayAt=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d)};
 const dayN=iso=>dayAt(iso).toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
-// شريط سعر عيار 24 مقارنة بآخر تسعيرة ليوم سابق
+// شريط سعر عيار 21 (محسوب من سعر 24) مقارنة بآخر تسعيرة ليوم سابق
 function showBar(){
   $('bar').hidden=sec!=='gold';
   const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Muscat'}),p=okPrev(day.prev)?day.prev:null;
-  $('barL').textContent=`الذهب ${day.date===today?'اليوم':dayN(day.date)}، عيار 24`;
-  $('barP').textContent=rl(day.k24);
-  const e=$('barD'),x=p?Math.round((day.k24-p.k24)*1000)/1000:0,near=p&&dayAt(day.date)-dayAt(p.date)<1.5*864e5&&day.date===today;
+  $('barL').textContent=`الذهب ${day.date===today?'اليوم':dayN(day.date)}، عيار 21`;
+  const g=k21(day.k24),was=p&&k21(p.k24);$('barP').textContent=rl(g);
+  const e=$('barD'),x=p?Math.round((g-was)*1000)/1000:0,near=p&&dayAt(day.date)-dayAt(p.date)<1.5*864e5&&day.date===today;
   e.hidden=!p;e.dataset.d=x>0?'up':x<0?'down':'';
-  if(p){const s=document.createElement('strong');s.textContent=x>0?`▲ ارتفع ${rl(x)}`:x<0?`▼ انخفض ${rl(-x)}`:'بلا تغيير';e.replaceChildren(s,` عن ${near?'أمس':dayN(p.date)} (${fmt(p.k24)})`)}
+  if(p){const s=document.createElement('strong');s.textContent=x>0?`▲ ارتفع ${rl(x)}`:x<0?`▼ انخفض ${rl(-x)}`:'بلا تغيير';e.replaceChildren(s,` عن ${near?'أمس':dayN(p.date)} (${fmt(was)})`)}
 }
 function showQuote(){
   const man=pick('pm')==='man',[y,m,d]=day.date.split('-').map(Number),at=new Date(y,m-1,d),old=Math.floor((Date.now()-at)/864e5);
