@@ -109,10 +109,16 @@ header{background:var(--head);padding:10px 0 0;overflow:hidden;transition:backgr
 </div></header>
 <dialog id="menu" aria-label="الأقسام"><div class="mh">الأقسام<button type="button" class="ib" id="shut" aria-label="إغلاق القائمة"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19"/></svg></button></div>
 <nav aria-label="الحاسبات"><a href="#gold">حاسبة الذهب<small>شراء وبيع وزكاة</small></a><a href="#discount">حاسبة الخصومات<small>نسبة الخصم والعروض</small></a><a href="#tax">حاسبة الضريبة<small>إضافة الضريبة أو استخراجها</small></a></nav>
-<footer>تطوير يوسف البلوشي<span>الإصدار <bdi>1.4</bdi></span></footer></dialog>
+<footer>تطوير يوسف البلوشي<span>الإصدار <bdi>1.5</bdi></span></footer></dialog>
 
 <style>
 main{padding-block:2px 20px}
+#bar{position:sticky;top:0;z-index:1;background:var(--sel);color:var(--on);border-bottom:1px solid #a9d0c8;padding:7px 0}
+#bar .in{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;line-height:1.35}
+#barL{font-weight:500}#bar b{font-size:22px;font-weight:700}
+#barD{grid-column:1/-1;font-size:14px}
+#barD[data-d=up]{color:#0b6135}#barD[data-d=down]{color:#a3152c}
+#barD strong{font-weight:700}
 #ks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
 #ks label{display:block;text-align:center;border-radius:6px;padding:8px 2px;cursor:pointer;color:#3d2300;line-height:1.35;border:3px solid transparent}
 #ks b{display:block;font:700 24px/1.2 Tajawal,Tahoma,sans-serif}#ks span{font-size:14px}
@@ -121,6 +127,7 @@ main{padding-block:2px 20px}
 .half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}#zw{margin-top:6px}
 .q{display:flex;gap:8px;margin-top:8px}.q button{flex:1;min-height:44px;background:none;border:1px solid var(--line);cursor:pointer}
 </style>
+<div id="bar" role="region" aria-label="سعر الذهب اليوم"><div class="in"><span id="barL"></span><b><bdi id="barP"></bdi></b><span id="barD"></span></div></div>
 <main class="in">
 <div id="s-gold">
 <style>
@@ -218,7 +225,7 @@ const TXT={gold:[...KS.map(k=>'h-'+k),'w','mk','vr','dd','paid',...KS.map(k=>'z-
 const ALL=Object.values(TXT).flat(), SEL=['mt','vb','dt'], RAD=['pm','k','m','dm','tm'], PCT=['d1','d2','op'], KEEP=[...KS.map(k=>'h-'+k),'vr','dq','tr'];
 const START={w:'10',mk:'3',vr:'5',dd:'1',paid:'','z-24':'','z-22':'40','z-21':'60','z-18':'',dp:'20',dq:'1',d1:'25',d2:'',pb:'40',pa:'28',oa:'15',op:'25',fp:'6',fb:'2',ff:'1',ta:'100',tr:'5'};
 // تسعيرة المحلات من prices.json، وهذه نسخة احتياطية إذا تعذر تحميل الملف
-let day={date:'2026-12-27',k24:46.5,k22:43.65,k18:34.7,r21:0.85806};
+let day={date:'2026-12-31',k24:45.75,k22:42.9,k18:34.1,r21:0.85806,prev:{date:'2026-12-30',k24:45.45,k22:42.6,k18:33.9}};
 let touched={}, sec='gold', lines=[];
 const pick=n=>document.querySelector(`input[name=${n}]:checked`).value;
 const fmt=(x,d=3)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -304,16 +311,29 @@ function prices(v){
   if(pick('pm')==='auto')return shop();
   const b=KS.findLast(k=>v['h-'+k]);return Object.fromEntries(KS.map(k=>[k,v['h-'+k]||(b?v['h-'+b]*k/b:0)]));
 }
+const okPrev=p=>p&&Number.isFinite(p.k24)&&p.k24>10&&p.k24<500&&p.date<day.date&&!isNaN(Date.parse(p.date));
+const dayAt=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d)};
+const dayN=iso=>dayAt(iso).toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+// شريط سعر عيار 24 مقارنة بآخر تسعيرة ليوم سابق
+function showBar(){
+  $('bar').hidden=sec!=='gold';
+  const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Muscat'}),p=okPrev(day.prev)?day.prev:null;
+  $('barL').textContent=`الذهب ${day.date===today?'اليوم':dayN(day.date)}، عيار 24`;
+  $('barP').textContent=rl(day.k24);
+  const e=$('barD'),x=p?Math.round((day.k24-p.k24)*1000)/1000:0,near=p&&dayAt(day.date)-dayAt(p.date)<1.5*864e5&&day.date===today;
+  e.hidden=!p;e.dataset.d=x>0?'up':x<0?'down':'';
+  if(p){const s=document.createElement('strong');s.textContent=x>0?`▲ ارتفع ${rl(x)}`:x<0?`▼ انخفض ${rl(-x)}`:'بلا تغيير';e.replaceChildren(s,` عن ${near?'أمس':dayN(p.date)} (${fmt(p.k24)})`)}
+}
 function showQuote(){
   const man=pick('pm')==='man',[y,m,d]=day.date.split('-').map(Number),at=new Date(y,m-1,d),old=Math.floor((Date.now()-at)/864e5);
   $('man').hidden=!man;
   $('qs').textContent=man?'':`تسعيرة محلات الذهب في عُمان، ${at.toLocaleDateString('ar-u-nu-latn',{weekday:'long',day:'numeric',month:'long'})}.${old>=2?` مضى عليها ${old===2?'يومان':old<11?old+' أيام':old+' يومًا'}، فتأكد من المحل أو استخدم الإدخال اليدوي.`:''}`;
 }
 const fillMan=()=>{for(const [k,x] of Object.entries(shop()))$('h-'+k).value=x.toFixed(3)};
-async function loadDay(){try{const r=await fetch('prices.json',{cache:'no-store'}),d=await r.json();if(okDay(d)&&d.date>=day.date){day=d;calc()}}catch{}}
+async function loadDay(){try{const r=await fetch('prices.json',{cache:'no-store'}),d=await r.json();if(okDay(d)&&d.date>=day.date){day={prev:d.date===day.date?day.prev:null,...d};calc()}}catch{}}
 const RUN={gold,discount,tax};
 function calc(){
-  document.documentElement.dataset.s=sec;showQuote();
+  document.documentElement.dataset.s=sec;showQuote();showBar();
   for(const s in NAME){$('t-'+s).hidden=$('s-'+s).hidden=s!==sec;const a=document.querySelector(`nav a[href="#${s}"]`);s===sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
   $('secN').textContent='حاسبة '+NAME[sec];
   const v=Object.fromEntries(TXT[sec].map(i=>[i,num(i)])),{R,label,tot,head}=RUN[sec](v);
